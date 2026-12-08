@@ -12,7 +12,7 @@ const ok = (desc, cond, extra = '') => { if (cond) { pass++; process.stdout.writ
 
 const cfg = mkdtempSync(join(tmpdir(), 'tandem-titles-'));
 const env = { CLAUDE_CONFIG_DIR: cfg };
-const proj = join(cfg, 'projects', '-Users-x-dev-app'); mkdirSync(proj, { recursive: true });
+const proj = join(cfg, 'projects', '-Users-you-dev-app'); mkdirSync(proj, { recursive: true });
 const S = 'aaaaaaaa-1111-2222-3333-444444444444';
 const tr = join(proj, `${S}.jsonl`);
 const line = (o) => JSON.stringify(o) + '\n';
