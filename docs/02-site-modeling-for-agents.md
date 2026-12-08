@@ -148,7 +148,7 @@ WebChallenger —it would lose—; **it occupies the gap that autonomy leaves em
     is validated only on a site **with declared semantics (B)** and a **task with real stake (C)** →
     real terrain, not a toy. **Real next step:** repeat the experiment on a production site.
   - **Collateral finding** (independent of A/B/C): the `fingerprint` gate gives **false drift on
-    list-routes** where `h3`=item title. Recorded in `docs/01` §T015 `[n=1]`.
+    list-routes** where `h3`=item title. Recorded in `docs/01`, section *v2 — drift by signal* `[n=1]`.
 - `[closed path]` "Knowledge Topology" as a framework — smoke (not defined in its source).
 - `[open]` The **memory/persistence** leg (WebCoach with its *WebCondenser* traces→summary; M²;
   mem0) — not pursued in depth; could yield a condensation technique, but it is not the heart of the gap.

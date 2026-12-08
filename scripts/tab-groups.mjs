@@ -1,4 +1,4 @@
-// tab-groups.mjs — each agent's tabs in a tab group of its own (0.12, research R09 §3.1 and §5).
+// tab-groups.mjs — each agent's tabs in a tab group of its own (0.12).
 //
 // Since 0.11 agents' pages are background tabs in one window: one window, but nothing tells the human's tabs from
 // an agent's. CDP has no tab groups, so tandem loads a tiny extension (extension/) over CDP — Extensions.loadUnpacked,

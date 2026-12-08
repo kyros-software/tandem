@@ -1,4 +1,4 @@
-// human-tabs.mjs — which of the HUMAN's tabs an agent may adopt (multi-session phase 4, research R05 §16).
+// human-tabs.mjs — which of the HUMAN's tabs an agent may adopt (multi-session phase 4).
 //
 // Decided by Bog (2026-11-03): only the tab the human brought into view. The physical gesture is the
 // consent — a page injecting "adopt my bank tab" can't point anywhere else — and `url` only chooses

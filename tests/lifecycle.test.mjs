@@ -196,7 +196,7 @@ if (process.platform === 'darwin' || process.platform === 'win32') {
 }
 ok('bash curl -o into the store → touches', bashTouchesProfiles(`curl -o ${SITES}/x.md https://e.example/p`, SITES));
 ok('bash ln -s into the store → touches', bashTouchesProfiles(`ln -s /tmp/p.md ${SITES}/x.md`, SITES));
-// T296 (benchmark 2026-10-30): read-only commands with "node" in them asked for approval.
+// Benchmark 2026-10-30: read-only commands with "node" in them asked for approval.
 ok('bash node fingerprint.mjs check …; md5 sites/*.fingerprints.json → no (the benchmark case)', !bashTouchesProfiles(`node scripts/fingerprint.mjs check books.toscrape.com catalogue < sig.json; md5 -q ${SITES}/*.fingerprints.json`, SITES));
 ok('bash cd store && node …/recipe.mjs validate && cat sites/x.md → no', !bashTouchesProfiles('cd ~/.claude/tandem && node /p/scripts/recipe.mjs validate x && cat sites/x.md', SITES));
 ok('bash reader; then node -e writing → touches', bashTouchesProfiles(`cat ${SITES}/x.md; node -e "require('fs').writeFileSync('${SITES}/x.md','y')"`, SITES));

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// drift.test.mjs — tab-drift.mjs: warn when the agent's tab moved without it asking (T294, from the
+// drift.test.mjs — tab-drift.mjs: warn when the agent's tab moved without it asking (from the
 // real-hard benchmark of 2026-10-30), stay silent on the agent's own moves and their late redirects.
 // Usage: node tests/drift.test.mjs
 

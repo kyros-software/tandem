@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// fingerprint.mjs — structural DRIFT detection by route (tandem:map, T015).
+// fingerprint.mjs — structural DRIFT detection by route (tandem:map).
 //
 // Staleness by SIGNAL, not by calendar date: instead of trusting how old the [verified]
 // tag is, compare the structural SKELETON of the page (roles/controls/headings) against

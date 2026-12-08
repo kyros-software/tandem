@@ -143,7 +143,7 @@ try { assertCompiledSafe('async (page) => { await page.evaluate(`${x}`); }'); } 
 ok('assertCompiledSafe rejects template string + page.evaluate', threw2);
 
 // fuzz: various hostile values → always inert and safe.
-// --- Spanish sections and type-slowly (T295, benchmark 2026-10-30) -----------------
+// --- Spanish sections and type-slowly (benchmark 2026-10-30) -----------------
 process.stdout.write('[sections / type-slowly]\n');
 const ES = `## Localizadores (multi-ancla)
 - origen:   sel: role=combobox[name="De"]

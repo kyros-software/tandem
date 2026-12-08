@@ -138,7 +138,7 @@ Your tabs and other agents' tabs are invisible to it.
 
 Verified on Claude Code 2.1.317 with the real plugin (2026-11-03): a subagent lists only its tab, the main
 agent only its own, and both are closed when the session ends. Thirty simultaneous popup clicks from three
-agents on real pages: none hung. Details and measurements: research R05 (multi-session).
+agents on real pages: none hung.
 
 ## Measured, not promised
 

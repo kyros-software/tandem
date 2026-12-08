@@ -1,4 +1,4 @@
-// cdp-relay.mjs — a CDP relay that shows each agent only its own tabs (research R05 §5–§15).
+// cdp-relay.mjs — a CDP relay that shows each agent only its own tabs.
 //
 // One relay per session (the MCP launcher). Every agent's @playwright/mcp child connects to
 // ws://127.0.0.1:<port>/<token>/agent/<id>; the relay opens one upstream browser connection per agent and

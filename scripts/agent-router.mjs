@@ -1,4 +1,4 @@
-// agent-router.mjs — the launcher's stdio proxy, with one @playwright/mcp child per agent (research R05 §15).
+// agent-router.mjs — the launcher's stdio proxy, with one @playwright/mcp child per agent.
 //
 // Claude Code talks to ONE MCP server per session; its subagents share that process (R05 §1). tandem's
 // PreToolUse hook (autostart.mjs) writes the caller into every browser call as `arguments.agent`

@@ -2,7 +2,7 @@
 
 **Project:** tandem
 **Date:** 2026-06-22
-**Status:** v1 + v2 (T015, T016) implemented and verified.
+**Status:** v1 + v2 implemented and verified.
 **Depends on:** tandem's SKILL.md (section "Real navigation — patterns, LIVING LIST").
 **Base research:** deep-research 2026-06-22 (26 sources, 122 claims → 21 confirmed
 with 3-vote adversarial verification). The `[verified]` citations below come from there;
@@ -144,7 +144,7 @@ auth: { wall: "login form", bypassed_by: human }
 
 ---
 
-## v2 — auto-injection by hook (T016, DONE 2026-06-22)
+## v2 — auto-injection by hook (done 2026-06-22)
 
 When navigating to a host with a profile, the hook injects it into the model's context. Implemented:
 `scripts/hook-inject-profile.mjs` + a `PostToolUse` entry in `hooks/hooks.json`.
@@ -160,7 +160,7 @@ When navigating to a host with a profile, the hook injects it into the model's c
   on every click within the site (context-bloat pitfall). Cleanup in `SessionEnd`.
 - In node (already a plugin dependency) to parse/emit JSON without adding `jq`.
 
-## v2 — drift by signal (T015, DONE 2026-06-22)
+## v2 — drift by signal (done 2026-06-22)
 
 Staleness by EVIDENCE, not by date: it compares the structural skeleton of a route against the
 saved one. Implemented: `scripts/fingerprint.mjs` + canonical evaluate (in `skills/map/SKILL.md`)

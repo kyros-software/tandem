@@ -69,7 +69,7 @@ for (const n of fuzz) {
 }
 ok('invariant: every generated selector is well-formed', allWF);
 
-// --- templates (T295: --regex escaped the hole, `\{dia\}`, and templates were written by hand) ---------
+// --- templates (--regex escaped the hole, `\{dia\}`, and templates were written by hand) ---------
 process.stdout.write('[templates]\n');
 t('regex keeps a {hole} for the compiler', buildSelector({ role: 'option', name: '{dia}', regex: true }), 'role=option[name=/{dia}/]');
 t('regex escapes around a hole, not the hole', buildSelector({ role: 'option', name: 'a.b {x}', regex: true }), 'role=option[name=/a\\.b {x}/]');

@@ -52,7 +52,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
   plugin update, the loaded extension is replaced when its version differs. Checked headful on macOS with Chrome 157
   (groups-e2e 13/13 against a disposable Chrome, groups seen on screen): groups with title and color, no "debugging
   this browser" bar, Chrome not brought to the front. `TANDEM_AGENT_GROUPS=0` turns it off; never in external
-  browser mode or in the adapters (single mode). Not yet checked on a Linux or Windows desktop. Research R09.
+  browser mode or in the adapters (single mode). Not yet checked on a Linux or Windows desktop.
 - Known: Chrome saves every tab group on its own; when the group's last tab closes, the saved group is deleted, but
   one entry for one of its tabs stays in the profile's `Sync Data` (the same URLs are in its history anyway).
 
@@ -118,12 +118,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ### Changed
 - **Chrome starts with `--disable-back-forward-cache`.** A tab going through several sites kept a live renderer
-  per site visited: 1700 → 940 MB of renderers over 10 real sites in one tab (research R08, one pass, headless).
+  per site visited: 1700 → 940 MB of renderers over 10 real sites in one tab (one pass, headless).
   Playwright sets it when it launches its own Chrome; tandem launches its own. Price: going back reloads the
   page, in your tabs too. Takes effect the next time tandem's Chrome starts.
 
 ### Added
-- **Each agent has its own tabs** (multi-session, T302, research R05 §15–18). Claude Code's main agent and
+- **Each agent has its own tabs** (multi-session). Claude Code's main agent and
   its subagents share one MCP process, and every session shares one Chrome; nobody owned a tab, so two
   agents moved each other's pages. Now tandem's `PreToolUse` hook writes the calling agent into each browser
   call (`updatedInput`; measured on Claude Code 2.1.317: it arrives with no decision, allow or an approved ask,
@@ -165,8 +165,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 ## [0.9.7] — 2026-10-30
 
 ### Added
-- **PDFs that reach the agent's tab are saved as they arrive — form POSTs and downloads included** (T297,
-  research R07). Chrome's PDF viewer is opaque to the MCP (snapshot 0 bytes, find nothing, evaluate an empty
+- **PDFs that reach the agent's tab are saved as they arrive — form POSTs and downloads included**.
+  Chrome's PDF viewer is opaque to the MCP (snapshot 0 bytes, find nothing, evaluate an empty
   `<body>`), and afterwards a PDF can't always be had back: the HTTP cache keeps no POST response, a GET to
   the same URL returns another document, and the Network domain — so HAR and `tandem-intercept` — sees the
   viewer's HTML stub, not the PDF (Chrome swaps the body; measured). The Fetch domain at the Response stage

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// page-signals.mjs — single source of truth for tandem:map page fingerprint (T015).
+// page-signals.mjs — single source of truth for tandem:map page fingerprint.
 //
 // The "canonical evaluate" that extracts the STRUCTURAL SKELETON of a page (roles, landmarks,
 // buttons, inputs, headings, nav-links) lived as a prose snippet inside skills/map. Problem:

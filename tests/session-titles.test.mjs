@@ -21,7 +21,7 @@ try {
   console.log('tidy');
   ok('one line, spaces collapsed', tidy('  a\n\tb   c ') === 'a b c');
   ok('cut with an ellipsis at MAX_TITLE', [...tidy('x'.repeat(60))].length === MAX_TITLE && tidy('x'.repeat(60)).endsWith('…'));
-  ok('short titles kept', tidy('Plugin tandem catastro') === 'Plugin tandem catastro');
+  ok('short titles kept', tidy('Plugin tandem tab groups') === 'Plugin tandem tab groups');
   ok('emoji not split in half', !tidy('🦊'.repeat(40)).includes('�'));
   ok('empty / not a string → null', tidy('  ') === null && tidy(7) === null);
 
@@ -36,9 +36,9 @@ try {
   ok('no file → null', sessionTitle(tr, env) === null);
   writeFileSync(tr, filler(5));
   ok('no title yet → null', sessionTitle(tr, env) === null);
-  appendFileSync(tr, line({ type: 'ai-title', aiTitle: 'Old name', sessionId: S }) + filler(3) + line({ type: 'ai-title', aiTitle: 'Plugin tandem catastro', sessionId: S }));
-  ok('ai-title: the last one', sessionTitle(tr, env) === 'Plugin tandem catastro');
-  appendFileSync(tr, line({ type: 'custom-title', customTitle: 'Grupos de pestañas', sessionId: S }) + line({ type: 'ai-title', aiTitle: 'Plugin tandem catastro', sessionId: S }));
+  appendFileSync(tr, line({ type: 'ai-title', aiTitle: 'Old name', sessionId: S }) + filler(3) + line({ type: 'ai-title', aiTitle: 'Plugin tandem tab groups', sessionId: S }));
+  ok('ai-title: the last one', sessionTitle(tr, env) === 'Plugin tandem tab groups');
+  appendFileSync(tr, line({ type: 'custom-title', customTitle: 'Grupos de pestañas', sessionId: S }) + line({ type: 'ai-title', aiTitle: 'Plugin tandem tab groups', sessionId: S }));
   ok('custom-title (/rename) wins over a later ai-title', sessionTitle(tr, env) === 'Grupos de pestañas');
   appendFileSync(tr, filler(4000));   // ~1 MB after the titles: the first 256 KB tail has none
   ok('titles far from the end: the tail grows until it finds them', sessionTitle(tr, env) === 'Grupos de pestañas');

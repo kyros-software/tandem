@@ -91,7 +91,7 @@ Invoke it by its path within the plugin (`scripts/map.sh`); there's no bin on PA
     anchoring by `role=row`; if there's none, anchor by stable class + `text=` + `>> visible=true`. The
     `selector.mjs` helper (v1) only covers `role=…[name]` — these cases are written by hand for now.
 
-## Drift by signal (fingerprint, T015) — staleness by evidence, not by date
+## Drift by signal (fingerprint) — staleness by evidence, not by date
 
 Instead of trusting how old the `[verified]` tag is, compare the structural SKELETON
 of the page against the one you saved. If it changed → that route's locators are suspect,
