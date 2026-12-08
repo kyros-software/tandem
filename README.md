@@ -1,6 +1,6 @@
 # tandem
 
-[![CI](https://github.com/bgmacris/quimera-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/bgmacris/quimera-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/kyros-software/tandem/actions/workflows/ci.yml/badge.svg)](https://github.com/kyros-software/tandem/actions/workflows/ci.yml)
 ![platforms](https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20WSL2-supported-informational)
 ![node](https://img.shields.io/badge/node-22%2B-brightgreen)
 
@@ -36,8 +36,8 @@ sequenceDiagram
 ## Install
 
 ```
-/plugin marketplace add bgmacris/quimera-ai
-/plugin install tandem@quimera-ai
+/plugin marketplace add kyros-software/plugins
+/plugin install tandem@kyros-software
 ```
 
 Needs Google Chrome or Chromium, Node 22+ and Claude Code v2.1.120+. Using Cursor or OpenCode? See
@@ -338,7 +338,7 @@ with tandem's Chrome up on a disposable `TANDEM_DATA_DIR`/`TANDEM_CDP_PORT`.
 quotes), `fingerprint` (capture/check/drift and **rejection of a host with traversal**), and the
 injection hook (silent without a profile · once-per-session · cleanup).
 
-CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) on every push/PR: `smoke.sh` + MCP
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on every push/PR: `smoke.sh` + MCP
 handshake on `ubuntu-latest` (Node 22/24/26) and `macos-latest`; engine tests + handshake on
 `windows-latest`; a headless-Chrome e2e on `ubuntu-latest`; shellcheck and adapter parsing. A headed
 start/stop needs a display and is tested by hand: `/tandem:browser-start` → `/tandem:browser-status` →

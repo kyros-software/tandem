@@ -1,8 +1,8 @@
 # tandem — Cursor & OpenCode adapters
 
-Multi-IDE adapters for [tandem](https://github.com/bgmacris/quimera-ai/tree/main/plugins/tandem): shared Chrome (human + agent, CDP + Playwright MCP) with per-site navigation memory (`tandem:map`).
+Multi-IDE adapters for [tandem](https://github.com/kyros-software/tandem): shared Chrome (human + agent, CDP + Playwright MCP) with per-site navigation memory (`tandem:map`).
 
-The core targets **Claude Code** via the quimera-ai marketplace. The thin adapters for **Cursor** and **OpenCode** (contributed by [@OriolFiblaSancho](https://github.com/OriolFiblaSancho), PR #1) live in this same repo and reuse the core scripts: the MCP launcher, skills, agent and commands are shared (symlinks), and the profile-injection logic is shared via `scripts/map-inject-core.mjs`. A change to the core reaches every IDE.
+The core targets **Claude Code** via the kyros-software marketplace. The thin adapters for **Cursor** and **OpenCode** (contributed by [@OriolFiblaSancho](https://github.com/OriolFiblaSancho), PR #1) live in this same repo and reuse the core scripts: the MCP launcher, skills, agent and commands are shared (symlinks), and the profile-injection logic is shared via `scripts/map-inject-core.mjs`. A change to the core reaches every IDE.
 
 ## Requirements
 
@@ -72,8 +72,8 @@ Project-level commands (e.g. `/smoke`, `/verify`) stay in each repo's `.opencode
 Use upstream marketplace (no adapter symlink):
 
 ```
-/plugin marketplace add bgmacris/quimera-ai
-/plugin install tandem@quimera-ai
+/plugin marketplace add kyros-software/plugins
+/plugin install tandem@kyros-software
 ```
 
 ## Environment
@@ -126,4 +126,4 @@ by a crash expires after 12 h.
 
 ## License
 
-MIT — [bgmacris/quimera-ai](https://github.com/bgmacris/quimera-ai).
+MIT — [kyros-software/tandem](https://github.com/kyros-software/tandem).

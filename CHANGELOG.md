@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+## [0.13.1] — 2026-12-08
+
+### Changed
+- **tandem moved to its own repository under Kyros**: [kyros-software/tandem](https://github.com/kyros-software/tandem),
+  with its full history. It now installs from the Kyros marketplace:
+  `/plugin marketplace add kyros-software/plugins` and `/plugin install tandem@kyros-software`. No functional
+  changes.
+
 ## [0.13.0] — 2026-11-10
 
 ### Changed

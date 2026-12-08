@@ -3,10 +3,11 @@
   "version": "0.9.3-cursor",
   "description": "Shared Chrome browser (human + agent, CDP + Playwright MCP) with per-site navigation memory (tandem:map). Cursor adapter.",
   "author": {
-    "name": "bgmacris"
+    "name": "Kyros Software",
+    "url": "https://github.com/kyros-software"
   },
-  "homepage": "https://github.com/bgmacris/quimera-ai/tree/main/plugins/tandem",
-  "repository": "https://github.com/bgmacris/quimera-ai",
+  "homepage": "https://github.com/kyros-software/tandem",
+  "repository": "https://github.com/kyros-software/tandem",
   "license": "MIT",
   "keywords": ["browser", "cdp", "playwright", "mcp", "automation", "site-memory", "cursor"],
   "commands": "./commands",

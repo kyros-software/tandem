@@ -218,7 +218,7 @@ main() {
   fi
 
   if [ -d "${HOME}/.claude" ]; then
-    log "Claude Code: use marketplace /plugin install tandem@quimera-ai (upstream hooks built-in)"
+    log "Claude Code: use marketplace /plugin install tandem@kyros-software (upstream hooks built-in)"
   fi
 
   log "done — ensure ${BIN_DIR} is in PATH"
