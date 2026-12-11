@@ -10,19 +10,9 @@ a person (a login, a two-factor code, a client certificate), you do it in that s
 carries on from there. What it learns about a site is saved to a file you can read, so next time it
 already knows its way around.
 
-<!-- DEMO: replace this diagram with the GIF. -->
-```mermaid
-sequenceDiagram
-    actor You
-    participant Chrome
-    participant Claude as Claude Code
-    Claude->>Chrome: opens the page
-    Chrome-->>Claude: login required
-    Claude->>You: "Your turn: please sign in"
-    You->>Chrome: sign in, in the same window
-    Claude->>Chrome: carries on, signed in
-    Claude->>You: "Save what I learned about this site?"
-```
+![Claude reaches a sign-in page, you sign in with the mouse in the same window, Claude carries on and lists the failed orders. With your OK it saves what it learned about the site, and the next time it goes straight to the answer.](https://raw.githubusercontent.com/kyros-software/.github/main/assets/tandem-demo.gif)
+
+<sub>Recreated from a real session; waits shortened.</sub>
 
 ## Install
 
