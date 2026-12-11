@@ -39,8 +39,6 @@ for [Cursor and OpenCode](README.adapters.md).
 
 > Explore this site and draft a tandem profile for it.
 
-> I've brought a tab to the front, already signed in. Take it and summarize the open tickets.
-
 > Send three subagents to compare prices on these three shops.
 
 ## Why tandem
