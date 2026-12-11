@@ -29,8 +29,13 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DEFAULT_LINGER_MS, agentTabHold } from './agent-tab.mjs';
 import { extractNavigateUrl, extractPageUrl } from './map-inject-core.mjs';
+
+// By path, not by name: the plugin's own programs are not on the agent's PATH.
+const PDF_CLI = fileURLToPath(new URL('../cli/tandem-pdf', import.meta.url));
+const shq = (s) => `'${s.replace(/'/g, "'\\''")}'`;   // one shell word, single-quoted
 
 export const MAX_BYTES = 100 * 1024 * 1024;
 export const MAX_BLOB_CAPTURES = 50;
@@ -181,8 +186,7 @@ export function pdfCapturer({ port, outDir, lingerMs = DEFAULT_LINGER_MS, budget
       try { isPdfUrl = /\.pdf$/i.test(new URL(url).pathname); } catch { /* no URL */ }
       if (isPdfUrl && !captured.has(url) && !hinted.has(url)) {
         hinted.add(url);
-        const q = url.replace(/'/g, "'\\''");   // inside the single quotes of the shell line below
-        out.push(`tandem: this tab shows a PDF (${url}) that was not captured as it arrived. Chrome's PDF viewer is opaque to the browser tools; save the original with Bash \`tandem-pdf --url '${q}'\` (from Chrome's cache) and read the file with the Read tool or pdftotext.`);
+        out.push(`tandem: this tab shows a PDF (${url}) that was not captured as it arrived. Chrome's PDF viewer is opaque to the browser tools; save the original with Bash \`${shq(PDF_CLI)} --url ${shq(url)}\` (from Chrome's cache) and read the file with the Read tool or pdftotext.`);
       }
       return out;
     },

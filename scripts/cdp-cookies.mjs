@@ -6,7 +6,7 @@
 // Network.getAllCookies did). Useful for: security flag analysis, exporting authenticated
 // sessions to Burp/curl, replaying requests with real auth context.
 //
-// Requires active Chrome (tandem-browser start). Node 22+ (native WebSocket + fetch).
+// Requires active Chrome (/tandem:browser-start). Node 22+ (native WebSocket + fetch).
 //
 // Usage: cdp-cookies.mjs [--domain <d>] [--format list|json|curl|headers|netscape] [--reveal]
 //   --domain   cookies of that domain AND its subdomains (label boundary: "example.com" matches
@@ -53,7 +53,7 @@ try {
   cdp = await connect(await browserWsUrl());
   ({ cookies } = await cdp.call('Storage.getCookies'));
 } catch (e) {
-  process.stderr.write(`cdp-cookies: cannot read cookies (Chrome active? tandem-browser status).\n  ${e.message}\n`);
+  process.stderr.write(`cdp-cookies: cannot read cookies (Chrome active? /tandem:browser-status).\n  ${e.message}\n`);
   cdp?.close();
   process.exit(1);
 }

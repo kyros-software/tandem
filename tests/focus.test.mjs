@@ -163,7 +163,7 @@ console.log('pdf-capture.mjs');
   const cap = pdfCapturer({ port: 9, budgetMs: 100, outDir: '/nonexistent' });
   const res = (url) => ({ content: [{ type: 'text', text: `### Page\n- Page URL: ${url}` }] });
   const n1 = cap.notes('browser_snapshot', {}, res('https://x.example/a.pdf'));
-  ok('a .pdf tab not captured → how to get it (tandem-pdf --url), once', n1.length === 1 && n1[0].includes("tandem-pdf --url 'https://x.example/a.pdf'") && cap.notes('browser_snapshot', {}, res('https://x.example/a.pdf')).length === 0);
+  ok('a .pdf tab not captured → how to get it (cli/tandem-pdf by path, --url), once', n1.length === 1 && /cli[\\/]tandem-pdf' --url 'https:\/\/x\.example\/a\.pdf'/.test(n1[0]) && cap.notes('browser_snapshot', {}, res('https://x.example/a.pdf')).length === 0);
   ok('an html tab → no note', cap.notes('browser_snapshot', {}, res('https://x.example/a')).length === 0);
   cap.close();
 }

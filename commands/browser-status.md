@@ -1,7 +1,7 @@
 ---
 description: Shows the status of tandem's shared browser (CDP, port, tabs).
-allowed-tools: Bash(tandem-browser *)
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/cli/tandem-browser *)
 ---
 Status of tandem's shared browser:
 
-!`tandem-browser status`
+!`"${CLAUDE_PLUGIN_ROOT}/cli/tandem-browser" status`

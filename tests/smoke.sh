@@ -38,7 +38,7 @@ echo "tandem smoke — data dir: $TMP"
 
 # --- 1. static parsing --------------------------------------------------------------
 echo "[1] static parsing"
-for f in "$SCRIPTS"/*.sh "$ROOT"/bin/*; do
+for f in "$SCRIPTS"/*.sh "$ROOT"/cli/*; do
   check "bash -n $(basename "$f")" "bash -n '$f' 2>/dev/null"
 done
 for f in "$SCRIPTS"/*.mjs; do
@@ -49,7 +49,21 @@ done
 for f in chrome-daemon.sh map.sh mcp-launch.sh fingerprint.mjs hook-inject-profile.mjs session-hook.mjs guard-sites.mjs; do
   check "$f is executable (+x)" "[ -x '$SCRIPTS/$f' ]"
 done
-check "bin/tandem-browser is executable (+x)" "[ -x '$ROOT/bin/tandem-browser' ]"
+for f in "$ROOT"/cli/*; do
+  check "cli/$(basename "$f") is executable (+x)" "[ -x '$f' ]"
+done
+# claude.ai refuses a plugin with files in bin/; the commands run cli/ by path instead.
+check "no bin/ folder (claude.ai refuses plugins with one)" "[ ! -e '$ROOT/bin' ]"
+for f in "$ROOT"/commands/*.md; do
+  n="$(basename "$f")"
+  # Every program a command runs by path exists.
+  while read -r p; do
+    check "commands/$n: $p exists" "[ -x '$ROOT/$p' ]"
+  done < <(sed -n 's|.*CLAUDE_PLUGIN_ROOT}/\(cli/[a-z-]*\).*|\1|p' "$f" | sort -u)
+  # Cursor/OpenCode keep their own copy, which runs the ~/.local/bin wrappers by name: same text otherwise.
+  check "adapters/shared/commands/$n matches commands/$n" \
+    "sed -e 's|\"\${CLAUDE_PLUGIN_ROOT}/cli/\\([a-z-]*\\)\"|\\1|' -e 's|\${CLAUDE_PLUGIN_ROOT}/cli/||' '$f' | cmp -s - '$ROOT/adapters/shared/commands/$n'"
+done
 
 # --- 2. map.sh: list/show/path/index over a seeded profile --------------------------
 echo "[2] map.sh"

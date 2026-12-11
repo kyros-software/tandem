@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# tandem-pdf — saves the tab, or the PDF it shows, to a file (scripts/cdp-pdf.mjs).
+# The plugin's commands run it by path ("${CLAUDE_PLUGIN_ROOT}/cli/..."): it is not in bin/,
+# because claude.ai refuses plugins with files there. Cursor and OpenCode reach it through the
+# wrappers install.sh writes to ~/.local/bin. It finds scripts/ from its real location, through
+# any chain of symlinks (e.g. /opt/homebrew/bin/tandem -> here).
+set -u
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [ "${SOURCE#/}" = "$SOURCE" ] && SOURCE="$DIR/$SOURCE"
+done
+HERE="$(cd -P "$(dirname "$SOURCE")" >/dev/null 2>&1 && pwd)"
+exec node "$HERE/../scripts/cdp-pdf.mjs" "$@"

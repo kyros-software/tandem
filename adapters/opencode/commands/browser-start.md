@@ -1,1 +1,1 @@
-../../../commands/browser-start.md
+../../shared/commands/browser-start.md

@@ -1,8 +1,8 @@
 {
   "name": "tandem",
-  "version": "0.13.3",
+  "version": "0.13.4",
   "license": "MIT",
-  "description": "A shared Chrome browser (human + Claude, CDP + Playwright MCP) that learns how each site is navigated: the human drives with the mouse and clears captchas/logins, Claude operates over CDP, and tandem:map persists co-curated per-site memory (routes, locators, recipes; auto-injected on arrival).",
+  "description": "A Chrome that you and Claude Code drive together, and that remembers how each site works. You clear logins, captchas and certificates in the same window and Claude carries on; what it learns of each site (routes, locators, recipes) is saved and loaded on the next visit.",
   "author": { "name": "Kyros Software", "url": "https://github.com/kyros-software" },
   "homepage": "https://github.com/kyros-software/tandem",
   "repository": "https://github.com/kyros-software/tandem",

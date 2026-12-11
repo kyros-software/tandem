@@ -31,7 +31,7 @@ const extra = typeof flags['extra-header'] === 'string' ? flags['extra-header'].
 
 let cdp;
 try { cdp = await connect(await browserWsUrl()); } catch (e) {
-  process.stderr.write(`cdp-record: cannot connect (Chrome active? tandem-browser status).\n  ${e.message}\n`);
+  process.stderr.write(`cdp-record: cannot connect (Chrome active? /tandem:browser-status).\n  ${e.message}\n`);
   process.exit(1);
 }
 

@@ -20,7 +20,7 @@ export TANDEM_CDP_WAIT="${TANDEM_CDP_WAIT:-60}"
 SITE_PORT=8766; SITE="http://127.0.0.1:$SITE_PORT"
 node "$HERE/fixtures/site.mjs" "$SITE_PORT" & SITE_PID=$!
 cleanup() {
-  "$ROOT/bin/tandem-intercept" stop >/dev/null 2>&1
+  "$ROOT/cli/tandem-intercept" stop >/dev/null 2>&1
   "$ROOT/scripts/chrome-daemon.sh" stop >/dev/null 2>&1
   kill "$SITE_PID" 2>/dev/null
   rm -rf -- "$TMP"
@@ -45,7 +45,7 @@ check "data dir is 0700" "[ \"\$(ls -ld '$TANDEM_DATA_DIR' | cut -c1-10)\" = drw
 check "start again is idempotent" "'$ROOT/scripts/chrome-daemon.sh' start | grep -q 'already running'"
 
 echo "[2] recorder + intercept (all tabs)"
-"$ROOT/bin/tandem-intercept" start >/dev/null
+"$ROOT/cli/tandem-intercept" start >/dev/null
 node "$ROOT/scripts/cdp-record.mjs" --out "$TMP/out.har" 2>"$TMP/rec.err" & REC=$!
 for _ in $(seq 1 40); do grep -q recording "$TMP/rec.err" 2>/dev/null && break; sleep 0.25; done
 navigate "$SITE/"
@@ -55,7 +55,7 @@ cdp "await c.call('Runtime.evaluate', { expression: \"document.querySelector('in
 navigate "$SITE/"
 cdp "await c.call('Runtime.evaluate', { expression: \"document.querySelector('a[target=_blank]').click()\", userGesture: true }); await new Promise((r) => setTimeout(r, 1500));"
 kill -TERM "$REC"; wait "$REC" 2>/dev/null
-"$ROOT/bin/tandem-intercept" stop >/dev/null
+"$ROOT/cli/tandem-intercept" stop >/dev/null
 har() { node -e "const h=JSON.parse(require('fs').readFileSync('$TMP/out.har','utf8')).log.entries;process.exit(($1)?0:1)"; }
 check "HAR: POST hop is a 302 with redirectURL" "har \"h.some(e=>e.request.method==='POST'&&e.response.status===302&&/done\\\\?saved=bob/.test(e.response.redirectURL))\""
 check "HAR: form body captured"                 "har \"h.some(e=>e.request.postData&&e.request.postData.text==='name=bob')\""
@@ -63,39 +63,39 @@ check "HAR: Set-Cookie of the 302 (name kept, value redacted)" "har \"h.some(e=>
 check "HAR: JSON body of the XHR"               "har \"h.some(e=>e.request.url.endsWith('/api')&&/\\\"ok\\\":true/.test(e.response.content.text||''))\""
 check "HAR: the new tab was captured"           "har \"h.some(e=>e.request.url.endsWith('/newtab'))\""
 check "HAR file is 0600" "[ \"\$(ls -l '$TMP/out.har' | cut -c1-10)\" = -rw------- ]"
-check "intercept: redirect hop logged"          "'$ROOT/bin/tandem-intercept' show --method POST | grep -q '302.*→.*done'"
-check "intercept: new tab logged"               "'$ROOT/bin/tandem-intercept' show --url newtab | grep -q newtab"
-check "intercept: no daemon left"               "'$ROOT/bin/tandem-intercept' status | grep -q 'not running'"
+check "intercept: redirect hop logged"          "'$ROOT/cli/tandem-intercept' show --method POST | grep -q '302.*→.*done'"
+check "intercept: new tab logged"               "'$ROOT/cli/tandem-intercept' show --url newtab | grep -q newtab"
+check "intercept: no daemon left"               "'$ROOT/cli/tandem-intercept' status | grep -q 'not running'"
 check "intercept log is 0600" "[ \"\$(ls -l '$TANDEM_DATA_DIR/intercept.ndjson' | cut -c1-10)\" = -rw------- ]"
 
 echo "[3] cookies + pdf"
-check "cookies: sid listed, value redacted" "'$ROOT/bin/tandem-cookies' --domain 127.0.0.1 | grep -q 'sid .*••'"
-check "cookies: json needs --reveal"        "! '$ROOT/bin/tandem-cookies' --format json >/dev/null 2>&1"
-PDF="$("$ROOT/bin/tandem-pdf")"
+check "cookies: sid listed, value redacted" "'$ROOT/cli/tandem-cookies' --domain 127.0.0.1 | grep -q 'sid .*••'"
+check "cookies: json needs --reveal"        "! '$ROOT/cli/tandem-cookies' --format json >/dev/null 2>&1"
+PDF="$("$ROOT/cli/tandem-pdf")"
 check "pdf: produced a PDF"  "case '$PDF' in pdf:*) head -c4 '${PDF#pdf:}' | grep -q '%PDF';; *) false;; esac"
-PNG="$("$ROOT/bin/tandem-pdf" --png)"
+PNG="$("$ROOT/cli/tandem-pdf" --png)"
 # Magic bytes via node: grep does not reliably match inside a binary header (\x89PNG\r\n…).
 check "png: produced a PNG"  "case '$PNG' in png:*) node -e \"process.exit(require('fs').readFileSync('${PNG#png:}').subarray(1,4).toString()==='PNG'?0:1)\";; *) false;; esac"
 # A tab that SHOWS a PDF: the original document, not a print of Chrome's viewer frame.
 navigate "$SITE/doc.pdf"
 curl -s "$SITE/doc.pdf" -o "$TMP/served.pdf"
-SRC="$("$ROOT/bin/tandem-pdf" --url "$SITE/doc.pdf")"
+SRC="$("$ROOT/cli/tandem-pdf" --url "$SITE/doc.pdf")"
 check "pdf tab: saved as the original (pdf-source:)" "case '$SRC' in pdf-source:*) true;; *) false;; esac"
 check "pdf tab: byte for byte what the server sent" "cmp -s '${SRC#pdf-source:}' '$TMP/served.pdf'"
 if command -v pdftotext >/dev/null; then
-  check "pdf tab --text: its text" "\"$ROOT/bin/tandem-pdf\" --url '$SITE/doc.pdf' --text | sed -n 's/^text://p' | xargs grep -q 'Hello tandem'"
+  check "pdf tab --text: its text" "\"$ROOT/cli/tandem-pdf\" --url '$SITE/doc.pdf' --text | sed -n 's/^text://p' | xargs grep -q 'Hello tandem'"
 fi
 navigate "$SITE/nostore.pdf"
-NS="$("$ROOT/bin/tandem-pdf" --url "$SITE/nostore.pdf")"
+NS="$("$ROOT/cli/tandem-pdf" --url "$SITE/nostore.pdf")"
 check "pdf tab not in the cache (no-store): fetched again, same bytes" "cmp -s '${NS#pdf-source:}' '$TMP/served.pdf'"
 navigate "$SITE/pdf-form"
 cdp "await c.call('Runtime.evaluate', { expression: \"document.body.innerHTML='<form method=post action=/gen-pdf><button>go</button></form>'; document.forms[0].submit()\" }); await new Promise((r) => setTimeout(r, 1500));"
 N0="$(find "$TANDEM_DATA_DIR/output" -type f | wc -l)"
 # shellcheck disable=SC2034  # POST_OUT is read inside check's eval string
-POST_OUT="$("$ROOT/bin/tandem-pdf" --url "$SITE/gen-pdf" 2>&1)"; POST_RC=$?
+POST_OUT="$("$ROOT/cli/tandem-pdf" --url "$SITE/gen-pdf" 2>&1)"; POST_RC=$?
 check "PDF from a POST: refused (rc≠0), says why" "[ $POST_RC -ne 0 ] && printf '%s' \"\$POST_OUT\" | grep -q 'came from a form POST'"
 check "PDF from a POST: nothing saved" "[ \"\$(find '$TANDEM_DATA_DIR/output' -type f | wc -l)\" = '$N0' ]"
-check "--url with no such tab: clear error" "\"$ROOT/bin/tandem-pdf\" --url '$SITE/nope' 2>&1 | grep -q 'no tab on'"
+check "--url with no such tab: clear error" "\"$ROOT/cli/tandem-pdf\" --url '$SITE/nope' 2>&1 | grep -q 'no tab on'"
 navigate "$SITE/"   # leave the PDF viewer: [3b] needs the tab on its page right after its own navigate
 
 echo "[3b] sandbox guard (calls that would hang on a page that cannot run scripts)"

@@ -1,7 +1,7 @@
 ---
 description: Closes tandem's shared Chrome browser and cleans up state.
-allowed-tools: Bash(tandem-browser *)
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/cli/tandem-browser *)
 ---
 Stopping tandem's shared browser:
 
-!`tandem-browser stop`
+!`"${CLAUDE_PLUGIN_ROOT}/cli/tandem-browser" stop`

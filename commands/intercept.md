@@ -1,10 +1,10 @@
 ---
 description: "HTTP sniffer for tandem's Chrome via CDP, all tabs: captures request+response bodies (private APIs, CSRF tokens). Subcommands: start (background), stop, status, show, clear, count."
-allowed-tools: Bash(tandem-intercept *)
+allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/cli/tandem-intercept *)
 ---
 tandem HTTP sniffer (CDP):
 
-!`tandem-intercept $ARGUMENTS`
+!`"${CLAUDE_PLUGIN_ROOT}/cli/tandem-intercept" $ARGUMENTS`
 
 **Typical pentest flow:**
 1. `/tandem:intercept start` — capture ALL tabs in the background (returns at once; `--duration <s>` to auto-stop)

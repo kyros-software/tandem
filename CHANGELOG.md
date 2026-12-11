@@ -4,6 +4,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+## [0.13.4] — 2026-12-11
+
+### Changed
+- **The commands' programs moved from `bin/` to `cli/`**, because claude.ai refuses a plugin with files in `bin/`.
+  The commands run them by path (`${CLAUDE_PLUGIN_ROOT}/cli/...`), so they are no longer on the PATH of Claude's
+  shell: a PDF tab that was not captured now says the full path to run, and error messages point to
+  `/tandem:browser-status` instead of `tandem-browser status`. Nothing changes for the slash commands.
+- Cursor and OpenCode keep their own copy of the commands, which run the `~/.local/bin` wrappers by name as before.
+  An existing install has wrappers pointing at `bin/`: run `./install.sh` again after updating the clone.
+- The plugin's description says what tandem is today, not only captchas and logins.
+
 ## [0.13.3] — 2026-12-11
 
 ### Fixed

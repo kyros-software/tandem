@@ -41,7 +41,7 @@ Two checks before publishing or after touching the shell/JS (neither starts Chro
 
 ```
 tests/smoke.sh                                         # tandem:map engine + regression guards
-shellcheck -x -S style scripts/*.sh bin/* tests/*.sh   # shell lint (brew install shellcheck)
+shellcheck -x -S style scripts/*.sh cli/* tests/*.sh   # shell lint (brew install shellcheck)
 ```
 
 Real public pages, three agents in parallel (not in CI: sites change): `node tests/multi-real-e2e.mjs`

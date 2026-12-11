@@ -1,1 +1,1 @@
-../../../commands/browser-status.md
+../../shared/commands/browser-status.md

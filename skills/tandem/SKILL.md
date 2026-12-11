@@ -172,7 +172,7 @@ website breaks something. Mark each rule as [verified] (lived) or [hypothesis] (
   call); `pdftotext -layout` gives exact, searchable text. Long PDF: text to a file, grep, then Read only the
   pages that matter.
 - A PDF tab that was NOT captured (it arrived while you weren't running tools, or the human opened it): the result says
-  so; `tandem-pdf --url '<the Page URL>'` saves it from Chrome's cache (`pdf-source:<path>`; `--text` adds a
+  so, with the command to run; `"${CLAUDE_PLUGIN_ROOT}/cli/tandem-pdf" --url '<the Page URL>'` saves it from Chrome's cache (`pdf-source:<path>`; `--text` adds a
   pdftotext copy). A POST-generated PDF opened that way can't be had afterwards — ask the human to save it
   from the viewer; re-sending the POST only if sending it twice is harmless (a report, not a filing), asking first.
 

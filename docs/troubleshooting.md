@@ -41,6 +41,6 @@ agent's tab while its tools run — a link, a form POST, a download — is saved
 `~/.claude/tandem/output/pdf/` as it arrives, and the tool's result says where; the agent reads the
 file. You see the PDF in the viewer as always. Iframes, `<embed>`/`<object>` and `blob:` PDFs the page
 makes are covered too. Not covered: what arrives outside the agent's tools' run + 15 s — for an open PDF
-tab, `tandem-pdf --url <url>` (or `/tandem:pdf`) saves it from Chrome's cache. `TANDEM_PDF_CAPTURE=0`
+tab, `/tandem:pdf --url <url>` saves it from Chrome's cache. `TANDEM_PDF_CAPTURE=0`
 turns the capture off. Before 0.9.7, `tandem-pdf` on a PDF tab printed the viewer's frame, not the
 document.

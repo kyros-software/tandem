@@ -29,7 +29,7 @@ Ensure `~/.local/bin` is in your `PATH`.
 
 ```
 plugins/tandem/
-├── scripts/, bin/, skills/, …     ← core (shared by every IDE)
+├── scripts/, cli/, skills/, …     ← core (shared by every IDE)
 ├── adapters/
 │   ├── shared/                    ← mcp-wrap, env template
 │   ├── cursor/                    ← .cursor-plugin, hooks, mcp.json

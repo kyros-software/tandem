@@ -113,14 +113,14 @@ if (cmd === 'start') {
   child.unref();
   for (let i = 0; i < 40 && !existsSync(readyPath()); i++) await new Promise((r) => setTimeout(r, 250));
   if (!existsSync(readyPath())) {
-    process.stderr.write('cdp-intercept: capture did not start (Chrome active? tandem-browser status).\n');
+    process.stderr.write('cdp-intercept: capture did not start (Chrome active? /tandem:browser-status).\n');
     try { process.kill(child.pid); } catch {}
     rmSync(pidPath(), { force: true });
     process.exit(1);
   }
   process.stdout.write(`cdp-intercept: capturing ALL tabs in the background (pid ${child.pid})${flags.duration ? `, ${flags.duration}s` : ''}`
     + `${flags.reveal ? ', credential headers IN CLEAR' : ', credential headers redacted'} → ${logPath()}\n`
-    + 'Stop with: tandem-intercept stop\n');
+    + 'Stop with: /tandem:intercept stop\n');
   process.exit(0);
 }
 if (cmd === 'stop') {

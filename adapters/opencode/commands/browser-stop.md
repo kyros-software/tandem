@@ -1,1 +1,1 @@
-../../../commands/browser-stop.md
+../../shared/commands/browser-stop.md

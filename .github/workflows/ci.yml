@@ -81,7 +81,7 @@ jobs:
           if ! command -v shellcheck >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y shellcheck
           fi
-          shellcheck -x -S style scripts/*.sh bin/* tests/*.sh install.sh adapters/*/scripts/*.sh adapters/shared/*.sh
+          shellcheck -x -S style scripts/*.sh cli/* tests/*.sh install.sh adapters/*/scripts/*.sh adapters/shared/*.sh
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

@@ -101,7 +101,7 @@ install_bin_wrappers() {
 set -eu
 # shellcheck source=/dev/null
 . "${ENV_FILE}"
-exec "\${TANDEM_PLUGIN_ROOT}/bin/${name}" "\$@"
+exec "\${TANDEM_PLUGIN_ROOT}/cli/${name}" "\$@"
 EOF
     chmod +x "$wrapper"
     log "wrote $wrapper"

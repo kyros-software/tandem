@@ -96,7 +96,7 @@ if (isCli) {
       : await activePage({ index: flags.tab != null && flags.tab !== true ? +flags.tab : null });
     cdp = await connect(page.webSocketDebuggerUrl, { timeoutMs: 30000 });
   } catch (e) {
-    process.stderr.write(`cdp-pdf: cannot connect (Chrome active? tandem-browser status).\n  ${e.message}\n`);
+    process.stderr.write(`cdp-pdf: cannot connect (Chrome active? /tandem:browser-status).\n  ${e.message}\n`);
     process.exit(1);
   }
 
