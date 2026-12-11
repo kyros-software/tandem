@@ -8,7 +8,7 @@ The core targets **Claude Code** via the kyros-software marketplace. The thin ad
 
 - Google Chrome or Chromium (autodetected on macOS and Linux)
 - Node.js 22+ (`npx` for Playwright MCP)
-- **Linux** or **macOS**; Windows native and WSL→Windows-Chrome via external browser mode (see the main README)
+- **Linux** or **macOS**; Windows native and WSL→Windows-Chrome via external browser mode (see [Configuration](docs/configuration.md#external-browser-mode))
 
 ## Quick install
 
