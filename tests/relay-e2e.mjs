@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { startRelay } from '../scripts/cdp-relay.mjs';
 import { cdpPort, dataDir } from '../scripts/paths.mjs';
+import { ensureMcp } from '../scripts/mcp-install.mjs';
 import { MCP_VERSION_PIN } from '../scripts/mcp-launch.mjs';
 import { tabOwners } from '../scripts/tab-owners.mjs';
 
@@ -51,10 +52,14 @@ const U = (p) => `http://127.0.0.1:${site.address().port}${p}`;
 
 const relay = await startRelay({ port: PORT, dataDir: DATA, log: (s) => process.stderr.write(`relay: ${s}\n`) });
 
+// As the launcher does: several npx at once on a cold cache break each other (mcp-install.mjs).
+const CLI = await ensureMcp({ dataDir: DATA, version: MCP_VERSION_PIN });
+if (!CLI) { console.error('relay-e2e: could not install @playwright/mcp'); process.exit(1); }
+
 const children = new Map();
 function child(agent) {
   if (children.has(agent)) return children.get(agent);
-  const p = spawn('npx', ['-y', `@playwright/mcp@${MCP_VERSION_PIN}`, '--cdp-endpoint', relay.endpoint(agent),
+  const p = spawn(process.execPath, [CLI, '--cdp-endpoint', relay.endpoint(agent),
     '--output-dir', `${DATA}/output`, '--no-webmcp', '--timeout-action', '10000'], { stdio: ['pipe', 'pipe', 'inherit'] });
   let buf = ''; let id = 0; const waiters = new Map();
   p.stdout.on('data', (d) => {
