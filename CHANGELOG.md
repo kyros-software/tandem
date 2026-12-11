@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+## [0.13.3] — 2026-12-11
+
 ### Fixed
 - **Two sessions starting at once on a new machine could leave tandem broken for good.** tandem ran
   `@playwright/mcp` through `npx`, and with the npm of Node 22 (10.9) two `npx` installing the same package at once
