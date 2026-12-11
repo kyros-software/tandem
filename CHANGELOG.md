@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+## [0.13.2] — 2026-12-11
+
 ### Fixed
 - **A tab handed over with `browser_tab_adopt` could leave the agent inside an ad.** On a page with a cross-site
   iframe nested in another one's iframe (seen on Vinted, through its ads), `@playwright/mcp` 0.0.83 takes the
