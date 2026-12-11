@@ -4,6 +4,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+### Fixed
+- **Two sessions starting at once on a new machine could leave tandem broken for good.** tandem ran
+  `@playwright/mcp` through `npx`, and with the npm of Node 22 (10.9) two `npx` installing the same package at once
+  write over each other: one or both sessions started without the browser tools, and sometimes none started after
+  that until `~/.npm/_npx` was cleaned by hand. It could also happen after a tandem update that moved the version.
+  tandem now installs it once in its data dir (`~/.claude/tandem/mcp/<version>`), each install in a directory of its
+  own that takes its place only when complete; an incomplete one is replaced. `npx` is still the fallback.
+
+### Changed
+- The MCP runs as `node cli.js` for every agent, on Windows too: no `npm` process stays alive per session, and with
+  the package installed a session's browser tools are ready in 0.2 s instead of 0.5 (macOS).
+
 ## [0.13.2] — 2026-12-11
 
 ### Fixed

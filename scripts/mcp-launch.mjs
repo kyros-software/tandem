@@ -19,9 +19,9 @@
 // MULTI-SESSION (default; TANDEM_MULTISESSION=0 turns it off — the 0.9.x launcher below): one MCP child PER
 // AGENT (main + each subagent), each connected to Chrome through tandem's CDP relay (cdp-relay.mjs), so it
 // sees only its own tabs; the router (agent-router.mjs) sends each call to its agent's child by the `agent`
-// that autostart.mjs writes into it. "main" starts with the launcher via npx (it installs the pin on its
-// first run, and the handshake must not wait); the others on their first call, via `node <cli.js>` of the
-// same pin when it resolves (npx keeps a ~100 MB npm process alive per child — R05 §M2), npx otherwise.
+// that autostart.mjs writes into it. "main" starts with the launcher; the others on their first call. All via
+// `node <cli.js>` of the pin, which mcp-install.mjs puts in the data dir the first time (npx keeps a ~100 MB npm
+// process alive per child — R05 §M2 — and two sessions installing at once could break it); npx if it can't.
 // If the relay can't start, it falls back to single mode, straight to Chrome.
 //
 // Per agent, the proxy keeps the agent's tab painting while its tools run (focus-emulation.mjs) — without
@@ -33,6 +33,7 @@ import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { listPages } from './cdp.mjs';
+import { ensureMcp } from './mcp-install.mjs';
 import { cdpPort, dataDir, ensureDataDir } from './paths.mjs';
 import { routeStdio } from './agent-router.mjs';
 import { startRelay } from './cdp-relay.mjs';
@@ -165,6 +166,10 @@ if (isCli) {
   const spawnNpx = (a, stdio) => (win
     ? spawn(['npx.cmd', ...a].map(winQuote).join(' '), { stdio, shell: true, windowsHide: true })
     : spawn('npx', a, { stdio }));
+  // First run of this pin on this machine: installs it (a second or two; nothing reads stdin meanwhile, so the
+  // client's initialize waits in the pipe, as it did while npx installed).
+  let cli = await ensureMcp({ dataDir: dataDir(), version: mcpVersion(), log });
+  const spawnMcp = (a, stdio) => (cli ? spawn(process.execPath, [cli, ...a.slice(2)], { stdio }) : spawnNpx(a, stdio));
   const onSpawnError = (e) => {
     process.stderr.write(`tandem: ERROR — cannot run npx (${e.message}). Node/npx must be in PATH.\n`);
     process.exit(127);
@@ -176,7 +181,6 @@ if (isCli) {
   }
 
   if (relay) {
-    let cli = null;
     const children = new Set();
     // End of the session (Claude Code: SIGINT, +100 ms SIGTERM, killed at ~400 ms — R05 §17; or the client's
     // EOF): close this session's agents' tabs, give back the handed-over ones (decided 2026-11-03). Bounded:
@@ -186,18 +190,18 @@ if (isCli) {
       .then((n) => log(`relay: session end, closed ${typeof n === 'number' ? n : '?'} agent tab(s)`)));
     const spawnChild = (agent) => {
       const a = mcpArgs(process.env, { cdpEndpoint: relay.endpoint(agent) });
-      const c = agent !== 'main' && cli ? spawn(process.execPath, [cli, ...a.slice(2)], { stdio: ['pipe', 'pipe', 'inherit'] }) : spawnNpx(a, ['pipe', 'pipe', 'inherit']);
+      const c = spawnMcp(a, ['pipe', 'pipe', 'inherit']);
       children.add(c);
       c.on('exit', () => children.delete(c));
       if (agent === 'main') {
         c.on('error', onSpawnError);
-        // Only once main's MCP is up, i.e. npx has installed the pin: two npx at once on a cold cache share one
+        // main went via npx. Only once its MCP is up, i.e. npx has installed the pin: two npx at once on a cold cache share one
         // _npx dir and can kill main's (CI on Linux: ENOTEMPTY, no handshake, the session without tools). Later
         // children skip npx if this resolves (it never delays the handshake).
-        c.stdout.once('data', () => resolveMcpCli(mcpVersion()).then((p) => { cli = p; log(`router: MCP cli ${p ? 'resolved' : 'not resolved (children via npx)'}`); }));
+        if (!cli) c.stdout.once('data', () => resolveMcpCli(mcpVersion()).then((p) => { cli = p; log(`router: MCP cli ${p ? 'resolved' : 'not resolved (children via npx)'}`); }));
         c.on('exit', async (code, signal) => { await shutdown(); for (const o of children) { try { o.kill(); } catch {} } process.exit(signal ? 1 : (code ?? 0)); });
       } else c.on('error', (e) => log(`router: agent ${agent}: cannot start its MCP (${e.message})`));
-      log(`router: started the MCP of agent ${agent} (${agent !== 'main' && cli ? 'node cli.js' : 'npx'})`);
+      log(`router: started the MCP of agent ${agent} (${cli ? 'node cli.js' : 'npx'})`);
       return c;
     };
     const localTools = { [ADOPT_TOOL]: adoptTool({ relay, port: cdpPort(), dataDir: dataDir() }) };
@@ -219,7 +223,7 @@ if (isCli) {
   } else {
     const proxied = focus || capture;
     const stdio = proxied ? ['pipe', 'pipe', 'inherit'] : 'inherit';
-    const child = spawnNpx(args, stdio);
+    const child = spawnMcp(args, stdio);
     if (proxied) {
       proxyStdio({ clientIn: process.stdin, clientOut: process.stdout, serverIn: child.stdin, serverOut: child.stdout, emulator: emulatorFor('main') });
       child.stdin.on('error', () => {});   // the MCP died mid-write: its exit below ends us

@@ -26,6 +26,8 @@ jobs:
         run: bash tests/smoke.sh
       - name: MCP handshake through the node launcher
         run: node tests/mcp-handshake.mjs
+      - name: several sessions starting at once on a clean machine
+        run: node tests/cold-start.mjs
 
   # Windows NATIVE (real teammates run tandem there): the node launcher's MCP handshake (no Chrome
   # needed — the MCP connects lazily) + the platform-independent engine tests. The bash lifecycle
@@ -52,6 +54,8 @@ jobs:
           exit $rc
       - name: MCP handshake through the node launcher (initialize + tools/list)
         run: node tests/mcp-handshake.mjs
+      - name: several sessions starting at once on a clean machine
+        run: node tests/cold-start.mjs
 
   # Real Chrome, headless: daemon start/ownership/stop, HAR recorder + intercept daemon over several
   # tabs, cookies, pdf/png. --no-sandbox: ubuntu runners restrict unprivileged user namespaces.

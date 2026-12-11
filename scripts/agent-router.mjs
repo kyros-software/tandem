@@ -62,7 +62,7 @@ export function takeAgent(m) {
 }
 
 // spawnChild(agent) → { stdin, stdout, on?(event, fn) } (a ChildProcess fits). emulatorFor(agent) → emulator.
-// initTimeoutMs: a new child's handshake (npx may install on its first run).
+// initTimeoutMs: a new child's handshake (via npx, it may install on its first run).
 export function routeStdio({ clientIn, clientOut, spawnChild, emulatorFor, multi = true, initTimeoutMs = 120_000, log = () => {}, localTools = {}, lifecycle = null, onCaller = null, now = Date.now }) {
   const lastUsed = new Map();       // agent → last time it used the browser (call queued or answered)
   const local = multi ? localTools : {};

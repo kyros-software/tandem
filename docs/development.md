@@ -21,6 +21,7 @@
   adapters); launches the Playwright MCP lazily (it doesn't start Chrome, so `initialize` never blocks)
   behind a stdio proxy that keeps each agent's tabs painting while its tools run
   (`scripts/focus-emulation.mjs`) and saves the PDFs they receive (`scripts/pdf-capture.mjs`).
+  **`scripts/mcp-install.mjs`** installs the pinned version in the data dir the first time.
 - **`scripts/agent-router.mjs`** — the proxy: one MCP per agent, started on its first call, with its own
   queue; `browser_tab_adopt` and the agents' life cycle. **`scripts/cdp-relay.mjs`** (+ `ws-server.mjs`) —
   the CDP relay: tab ownership, popups, handing over, the hold that arms a new page before its first load.

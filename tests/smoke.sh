@@ -257,6 +257,13 @@ else
   bad "tab-owners.test.mjs"
 fi
 
+echo "[17b] the pinned MCP in the data dir (node tests/mcp-install.test.mjs)"
+if run_suite "$HERE/mcp-install.test.mjs"; then
+  ok "mcp-install.test.mjs green"
+else
+  bad "mcp-install.test.mjs"
+fi
+
 echo "[18] which of the human's tabs may be adopted (node tests/human-tabs.test.mjs)"
 if run_suite "$HERE/human-tabs.test.mjs"; then
   ok "human-tabs.test.mjs green"
