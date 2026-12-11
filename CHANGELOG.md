@@ -4,6 +4,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+### Fixed
+- **A tab handed over with `browser_tab_adopt` could leave the agent inside an ad.** On a page with a cross-site
+  iframe nested in another one's iframe (seen on Vinted, through its ads), `@playwright/mcp` 0.0.83 takes the
+  innermost iframe for the page when it attaches to a page that was already loaded: the tab kept its URL, but the
+  agent read an empty page (`Cannot take screenshot with 0 width`), and anything it clicked or typed would have
+  gone to the iframe. The same could happen when an agent's browser process came back to its open tabs. The relay
+  no longer shows those iframes to the agent: their content is out of its reach until the page is loaded again.
+  Not covered: `TANDEM_MULTISESSION=0` and the Cursor/OpenCode adapters, which don't use the relay.
+
 ## [0.13.1] — 2026-12-08
 
 ### Changed

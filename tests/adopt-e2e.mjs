@@ -10,6 +10,9 @@
 //   A7 two of the human's windows in view: no url → nothing taken, both listed; url → that one
 //   A8 B's browser_close (with CDP it only disconnects Playwright: measured) gives the adopted tab back;
 //      B's own tab stays open, as in 0.9.x
+//   A9 a page with ads: a cross-site iframe inside a same-site iframe inside a cross-site iframe (Vinted, 2026-11-29).
+//      On a page that was already loaded, @playwright/mcp 0.0.83 took the innermost one for the page itself:
+//      the URL was right, everything else (title, DOM, screenshot) was the tracker's. Not in the agent's own pages.
 // Needs a DISPOSABLE Chrome on TANDEM_CDP_PORT (tests/e2e.sh): it starts by closing every tab but one.
 // Usage: node tests/adopt-e2e.mjs   (exit 0 = green)
 import { spawn } from 'node:child_process';
@@ -31,9 +34,15 @@ const ok = (desc, cond, extra = '') => {
 
 const SPOOF = `<script>Object.defineProperty(Document.prototype, 'visibilityState', { get: () => 'visible' });
 Object.defineProperty(document, 'visibilityState', { get: () => 'visible' }); Document.prototype.hasFocus = () => true; document.hasFocus = () => true;</script>`;
+// /ads (127.0.0.1) > /ad (ad.localhost) > /ad-inner (same site) > /sync (sync.localhost, 0 px): four frames, three sites.
+const FRAMES = {
+  '/ads': (p) => `<iframe src="http://ad.localhost:${p}/ad"></iframe>`,
+  '/ad': () => '<iframe src="/ad-inner"></iframe>',
+  '/ad-inner': (p) => `<iframe width="0" height="0" src="http://sync.localhost:${p}/sync"></iframe>`,
+};
 const site = createServer((req, res) => {
   res.setHeader('content-type', 'text/html');
-  res.end(`<title>t${req.url}</title>${req.url.startsWith('/spoof') ? SPOOF : ''}<h1>page ${req.url}</h1>`);
+  res.end(`<title>t${req.url}</title>${req.url.startsWith('/spoof') ? SPOOF : ''}<h1>page ${req.url}</h1>${FRAMES[req.url.split('?')[0]]?.(site.address().port) ?? ''}`);
 });
 await new Promise((r) => site.listen(0, '127.0.0.1', r));
 const U = (p) => `http://127.0.0.1:${site.address().port}${p}`;
@@ -125,6 +134,27 @@ try {
   ok('A8 B\'s browser_close: the adopted tab is given back, not closed', !bc.err && left.some((t) => t.targetId === h6) && reg.classify(h6) === 'human', bc.t.slice(0, 200));
   const again = await tabsOf(B);   // B's MCP reconnects on its next call
   ok('A8 …B, back, sees its own tab again but not the human\'s', again.some((t) => t.url === U('/b-own')) && !again.some((t) => t.url === U('/h6')), JSON.stringify(again));
+
+  // A9. Control first: the page really has the shape that broke it, in this Chrome (cross-site iframes out of process).
+  const ads = await human('/ads?human'); await sleep(1500);
+  const oopifs = (await cdp.call('Target.getTargets')).targetInfos.filter((t) => t.type === 'iframe').map((t) => t.url);
+  ok('A9 control: both cross-site iframes are targets of their own', oopifs.some((u) => u.endsWith('/ad')) && oopifs.some((u) => u.endsWith('/sync')), JSON.stringify(oopifs));
+  const ad = await call(A, 'browser_tab_adopt', { url: '/ads?human' });
+  const ev = await call(A, 'browser_evaluate', { function: '() => location.pathname + " " + document.title + " " + document.querySelector("h1")?.innerText' });
+  ok('A9 an adopted page with nested ad iframes: the agent is on the page, not on the innermost iframe', !ad.err && ev.t.includes('/ads t/ads?human page /ads?human'), `${ad.err ? ad.t.slice(0, 200) : ''} ${ev.t.slice(0, 200)}`);
+  const list9 = (await call(A, 'browser_tabs', { action: 'list' })).t;
+  ok('A9 …with its title in the tab list', /\[t\/ads\?human\]/.test(list9), list9.slice(0, 300));
+  const shot = await call(A, 'browser_take_screenshot');
+  ok('A9 …and a screenshot works', !shot.err, shot.t.slice(0, 200));
+  const snap = await call(A, 'browser_snapshot');
+  ok('A9 …and a snapshot has the page and the ad\'s own frame', !snap.err && snap.t.includes('page /ads?human') && snap.t.includes('page /ad'), snap.t.slice(0, 400));
+  await call(A, 'browser_navigate', { url: U('/ads?after') }); await sleep(1500);
+  const after = await call(A, 'browser_snapshot');
+  ok('A9 …once the agent navigates it, every frame is there, the innermost too', after.t.includes('page /ads?after') && after.t.includes('page /sync'), after.t.slice(0, 400));
+  await call(B, 'browser_navigate', { url: U('/ads?own') }); await sleep(1500);
+  const own9 = await call(B, 'browser_snapshot');
+  ok('A9 a page the agent opened itself shows every frame, the innermost too', own9.t.includes('page /ads?own') && own9.t.includes('page /sync'), own9.t.slice(0, 400));
+  await cdp.call('Target.closeTarget', { targetId: ads });
 } catch (e) {
   ok(`no exception: ${e.stack}`, false);
 } finally {

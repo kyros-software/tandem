@@ -43,6 +43,14 @@
 // onHandover(agent, targetId, 'adopt'|'release') — after a page of the human's is handed to an agent / given back
 // (tab-groups.mjs moves it into the agent's group and out again).
 //
+// Iframes whose parent the client can't know (2026-12-11). @playwright/mcp 0.0.83 asks for the frame tree of a
+// page but not of an out-of-process iframe, so on a page that was already loaded (handed over, or found again
+// when an agent's MCP reconnects) it never hears of the iframes inside one. An out-of-process iframe inside one
+// of THOSE arrives with a parentFrameId it doesn't know, and its frameAttached() takes a frame with no known
+// parent for the new main frame: the agent keeps the page's URL but reads, clicks and types in, say, an ad
+// tracker. Such an iframe is hidden like a foreign page: resumed, detached, never shown. Its content is out of
+// the agent's reach until the page is loaded again.
+//
 // onPage(agent, targetInfo) — called when a page is shown to an agent (one it created, or its popup). If it
 // returns a promise, everything for that client waits behind it, in order, at most holdMs: the launcher arms
 // the agent's PDF capture and focus emulation on the page BEFORE Playwright learns of it, so the page's first
@@ -101,7 +109,7 @@ export async function startRelay({ port, dataDir = null, newWindow = false, log 
   const kind = new Map();           // targetId → target type, as seen in any event
   const conns = new Set();
   let pendingCreates = 0;           // createTarget in flight, all agents
-  const stats = { shown: 0, hidden: 0, buffered: 0, popupsInherited: 0, denied: 0, held: 0, holdTimeouts: 0 };
+  const stats = { shown: 0, hidden: 0, orphanFrames: 0, buffered: 0, popupsInherited: 0, denied: 0, held: 0, holdTimeouts: 0 };
 
   const suspended = new Set();      // agents whose MCP was stopped for idleness: keep their handed-over tabs
   const setOwner = (id, agent) => {
@@ -134,6 +142,7 @@ export async function startRelay({ port, dataDir = null, newWindow = false, log 
     const ownCalls = new Map();       // relay id → { resolve, reject, timer }
     const visible = new Set();        // session ids this client may see
     const pages = new Map();          // its top-level page sessions: sessionId → targetId
+    const frames = new Map();         // its out-of-process iframe sessions: sessionId → frame ids the client knows there
     const creates = new Set();        // ids of this client's createTarget requests
     const getTargets = new Set();     // ids of this client's Target.getTargets requests
     let buffer = [];                  // browser-level attachedToTarget of unknown owner
@@ -219,11 +228,24 @@ export async function startRelay({ port, dataDir = null, newWindow = false, log 
       const sid = m.sessionId;
       if (m.method === 'Target.attachedToTarget') {
         if (!sid) return decide(m);
-        if (visible.has(sid)) { visible.add(m.params.sessionId); toClient(data); }
+        if (!visible.has(sid)) return;
+        const info = m.params.targetInfo;
+        if (info.type === 'iframe') {
+          // Only inside another iframe's session: of a page's own frames the client gets the whole tree.
+          const known = frames.get(sid);
+          if (known && info.parentFrameId && !known.has(info.parentFrameId) && !known.has(info.targetId)) {
+            stats.orphanFrames++;
+            if (m.params.waitingForDebugger) relaySend('Runtime.runIfWaitingForDebugger', undefined, m.params.sessionId);
+            relaySend('Target.detachFromTarget', { sessionId: m.params.sessionId }, sid);
+            return;
+          }
+          frames.set(m.params.sessionId, new Set([info.targetId]));
+        }
+        visible.add(m.params.sessionId); toClient(data);
         return;
       }
       if (m.method === 'Target.detachedFromTarget') {
-        pages.delete(m.params.sessionId);
+        pages.delete(m.params.sessionId); frames.delete(m.params.sessionId);
         if (visible.delete(m.params.sessionId)) toClient(data);
         return;
       }
@@ -241,6 +263,10 @@ export async function startRelay({ port, dataDir = null, newWindow = false, log 
         return;
       }
       if (sid && !visible.has(sid)) return;
+      if (m.method === 'Page.frameAttached') {
+        const known = frames.get(sid);
+        if (known?.has(m.params.parentFrameId)) known.add(m.params.frameId);
+      }
       toClient(data);
     };
 
