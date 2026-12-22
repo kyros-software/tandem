@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); semantic versio
 
 ## [Unreleased]
 
+## [0.13.5] — 2026-12-22
+
+### Security
+- **A site could run a command in your shell through `/tandem:cookies --format curl`.** Cookie names and values went
+  unescaped inside single quotes, so a cookie with a `'` in it closed the argument when the line was pasted.
+- **Any local program could take the relay down without the token**, by connecting with a wrong path and
+  resetting the connection before reading the answer: the session lost its browser tools.
+
 ## [0.13.4] — 2026-12-11
 
 ### Changed

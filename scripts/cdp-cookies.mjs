@@ -18,7 +18,7 @@
 //              the full value (json/curl/headers/netscape) require explicit --reveal.
 
 import { browserWsUrl, connect } from './cdp.mjs';
-import { domainMatches } from './cookie-match.mjs';
+import { curlCookieArgs, domainMatches } from './cookie-match.mjs';
 
 // Piped into `grep -q`/`head`: a closed stdout is the reader saying "enough", not an error.
 process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
@@ -98,11 +98,9 @@ switch (format) {
   case 'json':
     process.stdout.write(JSON.stringify(cookies, null, 2) + '\n');
     break;
-  case 'curl': {
-    const pairs = cookies.map((c) => `${c.name}=${c.value}`).join('; ');
-    process.stdout.write(`-H 'Cookie: ${pairs}'\n`);
+  case 'curl':
+    process.stdout.write(`${curlCookieArgs(cookies)}\n`);
     break;
-  }
   case 'headers': {
     const pairs = cookies.map((c) => `${c.name}=${c.value}`).join('; ');
     process.stdout.write(`Cookie: ${pairs}\n`);

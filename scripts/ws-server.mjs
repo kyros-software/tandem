@@ -136,7 +136,8 @@ export async function startWsServer({ token, maxPayload = DEFAULT_MAX_PAYLOAD } 
   const conns = new Set();
   const http = createServer((req, res) => { res.writeHead(426, { connection: 'close' }); res.end(); });
   let port = 0;
-  const refuse = (socket, status) => { socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`); };
+  // Node drops its own 'error' listener before 'upgrade'; a client gone before our answer would take the process down.
+  const refuse = (socket, status) => { socket.on('error', () => socket.destroy()); socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`); };
   http.on('upgrade', (req, socket, head) => {
     const prefix = `/${token}`;
     const url = req.url || '';

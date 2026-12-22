@@ -18,7 +18,7 @@ const { touchLease, dropLease, liveLeases, LEASE_TTL_MS, leaseDir } = await impo
 const { decide, isProfilePath, bashTouchesProfiles } = await import('../scripts/guard-sites.mjs');
 const { profileContext, MAX_PROFILE_CHARS, suspiciousLines } = await import('../scripts/map-inject-core.mjs');
 const { redactHeaders } = await import('../scripts/redact.mjs');
-const { domainMatches } = await import('../scripts/cookie-match.mjs');
+const { domainMatches, curlCookieArgs } = await import('../scripts/cookie-match.mjs');
 const { autostartEnabled, isWsl, agentTag, withAgent } = await import('../scripts/autostart.mjs');
 const { markFinished, isFinished, clearFinished, FINISHED_MAX_AGE_MS } = await import('../scripts/agents-finished.mjs');
 
@@ -152,6 +152,14 @@ ok('leading-dot cookie domain matches', domainMatches('.example.com', 'example.c
 ok('label boundary: notexample.com ≠ example.com', !domainMatches('notexample.com', 'example.com'));
 ok('IP exact: 0.0.1 ≠ 127.0.0.1', !domainMatches('127.0.0.1', '0.0.1'));
 ok('IP exact match', domainMatches('127.0.0.1', '127.0.0.1'));
+// --- cookies --format curl: the site chooses the value, the human pastes the line in a shell ----
+{
+  const { execFileSync } = await import('node:child_process');
+  const jar = [{ name: 'sid', value: 'a b"$HOME`id`\\' }, { name: "q'n", value: "x'; echo INJECTED; '" }];
+  const seen = execFileSync('sh', ['-c', `printf '<%s>' ${curlCookieArgs(jar)}`], { encoding: 'utf8' });
+  ok('--format curl: a quote in a cookie cannot leave the argument', seen === `<-H><Cookie: ${jar.map((c) => `${c.name}=${c.value}`).join('; ')}>`);
+  ok('--format curl: plain cookies read as before', curlCookieArgs([{ name: 'a', value: '1' }, { name: 'b', value: '2' }]) === "-H 'Cookie: a=1; b=2'");
+}
 
 // --- autostart policy -----------------------------------------------------------------
 process.stdout.write('[autostart]\n');

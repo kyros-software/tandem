@@ -81,6 +81,23 @@ ok('foreign Host (DNS rebinding) → 403', (await raw(P, `/${token}/a`, { Host: 
 ok('localhost Host → 101', (await raw(P, `/${token}/a`, { Host: `localhost:${P}` })).status === 101);
 ok('wrong version → 400', (await raw(P, `/${token}/a`, { 'Sec-WebSocket-Version': '8' })).status === 400);
 ok('no key → 400', (await raw(P, `/${token}/a`, { 'Sec-WebSocket-Key': null })).status === 400);
+{
+  // Refused and gone before reading the answer: the write fails (EPIPE/ECONNRESET), and unhandled it takes the process down.
+  const crashes = []; const onCrash = (e) => crashes.push(e.code || e.message);
+  process.on('uncaughtException', onCrash);
+  for (let i = 0; i < 200; i++) {
+    await new Promise((resolve) => {
+      const s = connect(P, '127.0.0.1', () => s.write(
+        `GET /nope HTTP/1.1\r\nHost: 127.0.0.1:${P}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n`,
+        () => setImmediate(() => { s.resetAndDestroy(); resolve(); })));
+      s.on('error', () => {});
+    });
+  }
+  await sleep(200);
+  process.off('uncaughtException', onCrash);
+  ok(`a refused client that resets the connection does not crash the server${crashes.length ? ` (${crashes.length}× ${crashes[0]})` : ''}`, !crashes.length);
+  ok('and the server still accepts', (await raw(P, `/${token}/a`)).status === 101);
+}
 let threw = false; try { await startWsServer({ token: 'short' }); } catch { threw = true; }
 ok('a short token is refused', threw);
 
